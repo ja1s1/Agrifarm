@@ -1,223 +1,95 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useAuth } from '../../auth/useAuth'
 
-const {
-  utilisateur, deconnecter, occupe,
-} = useAuth()
+const { utilisateur, deconnecter } = useAuth()
+const activeSection = ref('Tableau de bord')
+const activePeriod = ref('Annuel')
+const activeForecast = ref('Prévision')
+const openPanel = ref<'profile' | 'task' | 'search' | 'date' | 'notifications' | 'settings' | null>(null)
+const newTaskTitle = ref('')
+const toast = ref('')
 
-// Données simulées pour le dashboard (à remplacer par des appels API réels)
-const stats = [
-  { label: 'Parcelles actives', value: '12', subtitle: '+2 ce mois', icon: '🌾', variant: 'primary' },
-  { label: 'Tâches en cours', value: '7', subtitle: '3 urgentes', icon: '📋', variant: 'secondary' },
-  { label: 'Récoltes prévues', value: '4,2 t', subtitle: 'Octobre 2026', icon: '📦', variant: 'warning' },
-  { label: 'Économies réalisées', value: '1 850 €', subtitle: 'vs mois dernier', icon: '💶', variant: 'info' },
-]
+function selectSection(section: string) {
+  activeSection.value = section
+  toast.value = section === 'Tableau de bord' ? '' : `${section} est prêt à être connecté aux données métier.`
+}
 
-const exploitations = [
-  {
-    nom: 'Exploitation du Val Vert',
-    localisation: 'Bretagne, France',
-    superficie: '45,2 ha',
-    culture: 'Blé tendre',
-    statut: 'active',
-  },
-  {
-    nom: 'Domaine des Coteaux',
-    localisation: 'Loire, France',
-    superficie: '28,7 ha',
-    culture: 'Vigne',
-    statut: 'active',
-  },
-  {
-    nom: 'Ferme du Plateau',
-    localisation: 'Auvergne, France',
-    superficie: '62,1 ha',
-    culture: 'Maïs',
-    statut: 'pending',
-  },
-]
+function showPanel(panel: NonNullable<typeof openPanel.value>) {
+  openPanel.value = panel
+}
 
-const tachesRecentes = [
-  { titre: 'Irrigation parcellaire A', date: 'Aujourd’hui, 14:30', statut: 'active' },
-  { titre: 'Traitement phytosanitaire', date: 'Hier, 09:15', statut: 'completed' },
-  { titre: 'Récolte blé - Parcelle 3', date: '15 oct. 2026', statut: 'active' },
-  { titre: 'Entretien matériel', date: '12 oct. 2026', statut: 'pending' },
-]
+function closePanel() {
+  openPanel.value = null
+}
 
-const navItems = [
-  { label: 'Tableau de bord', icon: 'grid', active: true },
-  { label: 'Mes parcelles', icon: 'field' },
-  { label: 'Tâches', icon: 'check' },
-  { label: 'Récoltes', icon: 'box' },
-  { label: 'Rapports', icon: 'chart' },
+function createTask() {
+  if (!newTaskTitle.value.trim()) return
+  toast.value = `Tâche « ${newTaskTitle.value.trim()} » ajoutée à votre liste.`
+  newTaskTitle.value = ''
+  closePanel()
+}
+
+async function logout() {
+  await deconnecter()
+}
+const activities = [
+  { icon: '💧', title: 'Irrigation — parcelle A', date: 'Aujourd’hui · 14:30', status: 'Planifiée', amount: '2,4 ha' },
+  { icon: '🌿', title: 'Traitement phytosanitaire', date: 'Hier · 09:15', status: 'Terminée', amount: '8,1 ha' },
+  { icon: '🌾', title: 'Récolte de blé — parcelle 3', date: '15 oct. · 08:00', status: 'Planifiée', amount: '4,2 t' },
 ]
+const months = [{ label: 'Avr.', value: 42 }, { label: 'Mai', value: 58 }, { label: 'Juin', value: 48 }, { label: 'Juil.', value: 79, current: true }, { label: 'Août', value: 64 }, { label: 'Sept.', value: 71 }]
 </script>
 
 <template>
-  <div class="dashboard-layout">
-    <!-- Header -->
-    <header class="dashboard-header">
-      <div class="dashboard-brand">
-        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-        <span class="brand-name">AgriFarm</span>
-      </div>
-      <div class="dashboard-user">
-        <button class="header-action" type="button" aria-label="Voir les notifications">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg><i></i>
-        </button>
-        <div class="user-info">
-          <div class="user-name">{{ utilisateur?.nom }}</div>
-          <div class="user-email">{{ utilisateur?.email }}</div>
-        </div>
-        <div class="user-avatar">
-          {{ utilisateur?.email ? utilisateur?.email.charAt(0).toUpperCase() : 'A' }}
-        </div>
-      </div>
-    </header>
-
-    <!-- Sidebar -->
-    <aside class="dashboard-sidebar">
-      <nav class="dashboard-nav">
-        <div class="dashboard-nav-group">
-          <div class="dashboard-nav-group-title">Navigation</div>
-          <button v-for="item in navItems" :key="item.label" class="dashboard-nav-item" :class="{ active: item.active }" type="button">
-            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path v-if="item.icon === 'grid'" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-              <path v-else-if="item.icon === 'field'" d="M4 20c4-1 7-4 8-10 3 1 6 4 8 10M4 20h16M12 10V4M12 4c2 0 4 1 5 3-2 1-4 1-5-3Z" />
-              <path v-else-if="item.icon === 'check'" d="m5 12 4 4L19 6M5 5h9M5 19h9" />
-              <path v-else-if="item.icon === 'box'" d="m3 7 9 5 9-5M3 7l9-4 9 4v10l-9 4-9-4V7Zm9 5v9" />
-              <path v-else d="M4 19V5M8 17v-5M12 17V8M16 17v-9M20 17v-3" />
-            </svg>{{ item.label }}
-          </button>
-        </div>
-        <div class="dashboard-nav-group">
-          <div class="dashboard-nav-group-title">Compte</div>
-          <button class="dashboard-nav-item" type="button">
-            <span class="nav-icon">◉</span> Profil
-          </button>
-          <button class="dashboard-nav-item" type="button">
-            <span class="nav-icon">◌</span> Paramètres
-          </button>
-          <button class="dashboard-nav-item" type="button" @click="deconnecter">
-            <span class="nav-icon">↪</span> Déconnexion
-          </button>
-        </div>
+  <div class="farm-dashboard">
+    <aside class="farm-rail" aria-label="Navigation principale">
+      <div class="rail-logo">A</div>
+      <nav class="rail-nav">
+        <button class="rail-button" :class="{ active: activeSection === 'Tableau de bord' }" type="button" aria-label="Tableau de bord" @click="selectSection('Tableau de bord')"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg></button>
+        <button class="rail-button" :class="{ active: activeSection === 'Parcelles' }" type="button" aria-label="Mes parcelles" @click="selectSection('Parcelles')"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 7-4 8-10 3 1 6 4 8 10M4 20h16M12 10V4M12 4c2 0 4 1 5 3-2 1-4 1-5-3Z" /></svg></button>
+        <button class="rail-button" :class="{ active: activeSection === 'Tâches' }" type="button" aria-label="Tâches" @click="selectSection('Tâches')"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6M5 5h9M5 19h9" /></svg></button>
+        <button class="rail-button" :class="{ active: activeSection === 'Rapports' }" type="button" aria-label="Rapports" @click="selectSection('Rapports')"><svg viewBox="0 0 24 24"><path d="M4 19V5M8 17v-5M12 17V8M16 17v-9M20 17v-3" /></svg></button>
       </nav>
+      <div class="rail-bottom"><button class="rail-button" type="button" aria-label="Paramètres" @click="showPanel('settings')">⚙</button><button class="rail-button" type="button" aria-label="Se déconnecter" @click="logout">↪</button></div>
     </aside>
-
-    <!-- Main content -->
-    <main class="dashboard-main">
-      <header class="section-header">
-        <div>
-          <p class="section-kicker">Vue d’ensemble · Octobre 2026</p>
-          <h1 class="section-title">Bonjour{{ utilisateur?.nom ? `, ${utilisateur.nom.split(' ')[0]}` : '' }}.</h1>
-          <p class="section-subtitle">Voici ce qui se passe sur votre exploitation aujourd’hui.</p>
-        </div>
-        <button class="btn-primary-sm" type="button"><span>+</span> Nouvelle tâche</button>
+    <main class="farm-workspace">
+      <header class="farm-topbar">
+        <div class="farm-brand"><span class="brand-leaf">◒</span><strong>AgriFarm</strong></div>
+        <nav class="top-nav"><button v-for="section in ['Tableau de bord', 'Parcelles', 'Documents', 'Historique', 'Contacts']" :key="section" :class="{ selected: activeSection === section }" @click="selectSection(section)">{{ section }}</button></nav>
+        <div class="top-actions"><button class="circle-action" aria-label="Rechercher" @click="showPanel('search')">⌕</button><button class="circle-action" aria-label="Notifications" @click="showPanel('notifications')">♧</button><button class="profile-avatar" type="button" aria-label="Voir mon profil" @click="showPanel('profile')">{{ utilisateur?.email?.charAt(0).toUpperCase() || 'A' }}</button></div>
       </header>
-
-      <!-- Stats -->
-      <div class="stats-grid">
-        <div v-for="(stat, index) in stats" :key="index" class="stat-card" :class="stat.variant">
-          <div class="stat-header">
-            <span class="stat-label">{{ stat.label }}</span>
-            <span class="stat-icon">{{ stat.icon }}</span>
-          </div>
-          <div class="stat-value">{{ stat.value }}</div>
-          <div class="stat-subtitle">{{ stat.subtitle }}</div>
-        </div>
-      </div>
-
-      <section class="farm-section">
-        <div class="section-inline-heading"><div><h2>Mes exploitations</h2><p>Vos parcelles et cultures en un coup d’œil</p></div><button class="text-button" type="button">Voir tout <span>→</span></button></div>
-      <div class="card-grid">
-        <!-- Mes exploitations -->
-        <div class="farm-card">
-          <div class="farm-card-image farm-card-image--one"><span>45,2 <small>ha</small></span></div>
-          <div class="farm-card-content">
-            <div class="farm-card-meta">
-              <span>📍 {{ exploitations[0]?.localisation }}</span>
-              <span>📐 {{ exploitations[0]?.superficie }}</span>
-            </div>
-            <h3 class="farm-card-title">{{ exploitations[0]?.nom }}</h3>
-            <p class="auth-field-help">{{ exploitations[0]?.culture }}</p>
-            <div class="farm-card-actions">
-              <span class="status-badge active">Active</span>
-              <button class="btn-primary-sm" type="button">Voir</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="farm-card">
-          <div class="farm-card-image farm-card-image--two"><span>28,7 <small>ha</small></span></div>
-          <div class="farm-card-content">
-            <div class="farm-card-meta">
-              <span>📍 {{ exploitations[1]?.localisation }}</span>
-              <span>📐 {{ exploitations[1]?.superficie }}</span>
-            </div>
-            <h3 class="farm-card-title">{{ exploitations[1]?.nom }}</h3>
-            <p class="auth-field-help">{{ exploitations[1]?.culture }}</p>
-            <div class="farm-card-actions">
-              <span class="status-badge active">Active</span>
-              <button class="btn-primary-sm" type="button">Voir</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="farm-card">
-          <div class="farm-card-image farm-card-image--three"><span>62,1 <small>ha</small></span></div>
-          <div class="farm-card-content">
-            <div class="farm-card-meta">
-              <span>📍 {{ exploitations[2]?.localisation }}</span>
-              <span>📐 {{ exploitations[2]?.superficie }}</span>
-            </div>
-            <h3 class="farm-card-title">{{ exploitations[2]?.nom }}</h3>
-            <p class="auth-field-help">{{ exploitations[2]?.culture }}</p>
-            <div class="farm-card-actions">
-              <span class="status-badge pending">En attente</span>
-              <button class="btn-outline-sm" type="button">Configurer</button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <section class="dashboard-heading">
+        <div><h1>Bonjour<span v-if="utilisateur?.nom">, {{ utilisateur.nom.split(' ')[0] }}</span>.</h1><p>Voici l’état de votre exploitation aujourd’hui.</p></div>
+        <div class="heading-actions"><button class="date-picker" type="button" @click="showPanel('date')">▣ &nbsp; 1 – 31 octobre 2026⌄</button><button class="add-task" type="button" @click="showPanel('task')">＋ Nouvelle tâche</button></div>
       </section>
-
-      <!-- Tâches récentes -->
-      <header class="section-header" style="margin-top: var(--af-space-8);">
-        <div>
-          <h2 class="section-title">Tâches récentes</h2>
-          <p class="section-subtitle">Suivez l’activité de votre exploitation</p>
-        </div>
-      </header>
-
-      <div class="table-container">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Tâche</th>
-              <th>Date</th>
-              <th>Statut</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(tache, index) in tachesRecentes" :key="index">
-              <td>{{ tache.titre }}</td>
-              <td>{{ tache.date }}</td>
-              <td>
-                <span class="status-badge" :class="tache.statut">{{ tache.statut }}</span>
-              </td>
-              <td>
-                <button class="btn-outline-sm" type="button">Détails</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <section class="agri-grid" @click="toast = 'Action sélectionnée.'">
+        <article class="dashboard-card balance-card"><div class="card-head"><div><span>Surface cultivée</span><small>En production</small></div><button>↗</button></div><div class="field-visual"><div class="field-chip">🌾 &nbsp; Saison 2026</div><div><p>Exploitation</p><strong>136,0 <small>ha</small></strong></div><div class="field-meta"><span>12 parcelles</span><span>4 cultures</span></div></div><div class="card-foot"><span>+ 8,2 ha <em>ce mois</em></span><button type="button">Voir les parcelles →</button></div></article>
+        <article class="dashboard-card chart-card"><div class="card-head"><div><span>Rendement prévisionnel</span><small>Campagne 2026</small></div><div class="chart-toggle"><button>Mensuel</button><button class="active">Annuel</button></div></div><div class="bar-chart"><div v-for="month in months" :key="month.label" class="bar-col" :class="{ current: month.current }"><span v-if="month.current" class="chart-label">+17,8%</span><i :style="{ height: `${month.value}%` }"></i><small>{{ month.label }}</small></div></div></article>
+        <aside class="dashboard-card prediction-card"><div class="card-head"><div><span>Production estimée</span><small>Total de la campagne</small></div><button>↗</button></div><div class="prediction-value">32,6 <small>t</small></div><svg viewBox="0 0 320 100" class="mini-chart" aria-hidden="true"><path d="M0 77 C24 60 35 76 58 54 S92 77 116 42 S150 62 176 32 S210 54 235 25 S275 43 320 14 L320 100H0Z"/><path d="M0 77 C24 60 35 76 58 54 S92 77 116 42 S150 62 176 32 S210 54 235 25 S275 43 320 14"/></svg><div class="prediction-actions"><button class="active">Prévision</button><button>Récoltes</button></div></aside>
+        <article class="dashboard-card activity-card"><div class="card-head"><div><span>Activités récentes</span><small>Dernières opérations de l’exploitation</small></div><button>↗</button></div><div class="activity-table"><div class="activity-table-head"><span>Opération</span><span>Date</span><span>Statut</span><span>Volume</span></div><div v-for="activity in activities" :key="activity.title" class="activity-row"><div class="activity-name"><i>{{ activity.icon }}</i><strong>{{ activity.title }}</strong></div><span>{{ activity.date }}</span><span class="activity-status" :class="{ done: activity.status === 'Terminée' }"><b></b>{{ activity.status }}</span><strong>{{ activity.amount }}</strong></div></div></article>
+        <aside class="side-stack"><article class="dashboard-card compact-card"><div class="card-head"><div><span>Tâches à traiter</span><small>Cette semaine</small></div><button>↗</button></div><strong class="compact-number">7</strong><span class="trend-tag">+3 urgentes</span><div class="compact-rule"></div><p>Prochaine : irrigation de la parcelle A à 14:30.</p></article><article class="dashboard-card team-card"><div class="card-head"><div><span>Équipe terrain</span><small>Intervenants actifs</small></div><button>↗</button></div><div class="avatar-group"><span>ML</span><span>JD</span><span>CP</span><b>+2</b></div><p>5 personnes mobilisées aujourd’hui</p></article></aside>
+      </section>
+      <p v-if="toast" class="dashboard-toast" role="status">{{ toast }}</p>
+      <div v-if="openPanel" class="dashboard-modal-backdrop" @click.self="closePanel">
+        <section class="dashboard-modal" role="dialog" aria-modal="true" :aria-label="openPanel === 'profile' ? 'Mon profil' : 'Action du tableau de bord'">
+          <button class="modal-close" type="button" aria-label="Fermer" @click="closePanel">×</button>
+          <template v-if="openPanel === 'profile'">
+            <p class="modal-eyebrow">Mon compte</p><h2>{{ utilisateur?.nom }}</h2>
+            <dl class="profile-details"><div><dt>Adresse e-mail</dt><dd>{{ utilisateur?.email }}</dd></div><div><dt>Téléphone</dt><dd>{{ utilisateur?.telephone || 'Non renseigné' }}</dd></div><div><dt>Statut</dt><dd>Compte actif</dd></div></dl>
+            <button class="modal-primary" type="button" @click="showPanel('settings')">Gérer les paramètres</button>
+          </template>
+          <template v-else-if="openPanel === 'task'">
+            <p class="modal-eyebrow">Planification</p><h2>Nouvelle tâche</h2><label class="task-label" for="task-title">Nom de la tâche</label>
+            <input id="task-title" v-model="newTaskTitle" class="task-input" placeholder="Ex. Contrôler l’irrigation" @keyup.enter="createTask">
+            <div class="modal-actions"><button class="modal-secondary" type="button" @click="closePanel">Annuler</button><button class="modal-primary" type="button" :disabled="!newTaskTitle.trim()" @click="createTask">Ajouter la tâche</button></div>
+          </template>
+          <template v-else>
+            <p class="modal-eyebrow">AgriFarm</p><h2>{{ openPanel === 'search' ? 'Recherche' : openPanel === 'notifications' ? 'Notifications' : openPanel === 'date' ? 'Période d’analyse' : 'Paramètres' }}</h2>
+            <p class="modal-text">{{ openPanel === 'notifications' ? 'Aucune nouvelle notification. Votre exploitation est à jour.' : openPanel === 'date' ? 'La période affichée est du 1er au 31 octobre 2026.' : openPanel === 'search' ? 'La recherche globale sera disponible avec vos données de parcelles.' : 'Les préférences de votre espace seront disponibles ici.' }}</p><button class="modal-primary" type="button" @click="closePanel">Compris</button>
+          </template>
+        </section>
       </div>
     </main>
   </div>
 </template>
-
-<style scoped>
-/* DashboardPage utilise les classes partagées dans dashboard-shared.css */
-</style>
