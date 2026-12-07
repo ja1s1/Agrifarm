@@ -1,7 +1,7 @@
 import {
     Body, Controller, Get, HttpCode, Post, Req, Session,
 } from '@nestjs/common';
-import type {Session as SessionExpress} from 'express-session';
+import type {Session as SessionExpress, SessionData} from 'express-session';
 import { ConnexionDto, InscriptionDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import type { Request } from 'express';
@@ -42,8 +42,8 @@ export class AuthController {
     }
 
     @Get('me')
-    profil(@Session() session: SessionExpress){
-        return this.auth.profil(session.id);
+    profil(@Session() session: SessionExpress & Partial<SessionData>){
+        return this.auth.profil(session.utilisateurId);
     }
 
     @Post('logout')

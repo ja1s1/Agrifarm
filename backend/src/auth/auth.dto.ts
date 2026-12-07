@@ -45,7 +45,7 @@ export class InscriptionDto {
 
     @IsString()
     @Length(5, 128, {
-        message: 'Le mot de passe doit contenir entre 5 et 28 caractéres.',
+        message: 'Le mot de passe doit contenir entre 5 et 128 caractères.',
     })
     motDePasse!: string;
 

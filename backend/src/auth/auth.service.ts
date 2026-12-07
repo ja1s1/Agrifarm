@@ -32,7 +32,7 @@ export class AuthService {
         } catch (erreur) {
             if (
                 erreur instanceof QueryFailedError &&
-                erreur.driverError.code === 'ER_DUP_ENTRY'
+                erreur.driverError.code === '23505'
             ) {
                 throw new ConflictException('Cet email est déjà utilisé.');
             }
