@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useAuth } from '../auth/useAuth'
+import { useAuth } from '../../auth/useAuth'
 
 const {
   email, motDePasse, message, occupe, soumettre, changerMode,

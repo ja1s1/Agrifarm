@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAuth } from '../auth/useAuth'
+import { useAuth } from '../../auth/useAuth'
 
 const {
   utilisateur, deconnecter, occupe,
