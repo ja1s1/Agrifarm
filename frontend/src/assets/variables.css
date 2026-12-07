@@ -1,0 +1,167 @@
+/* ============================================================
+   AgriFarm — Design System Enterprise (REA)
+   Standards inspirés des grands SaaS professionnels
+   ============================================================ */
+
+/* ---------- Palette primaire — Terre & Végétation ---------- */
+:root {
+  --af-cream: #f6f8f4;
+  --af-green: #14532d;
+  --af-green-deep: #0f3d2e;
+  --af-green-light: #5b8c6e;
+  --af-sage: #5b8c6e;
+  --af-earth: #9a6a14;
+  --af-terracotta: #a33a2e;
+  --af-sun: #e9c46a;
+  --af-error-soft: #fbeae7;
+  --af-auth-card-max-width: 460px;
+  --af-auth-card-padding: 2.5rem;
+  --af-auth-input-height: 48px;
+  --af-primary: #14532d;
+  --af-primary-hover: #0f3d2e;
+  --af-primary-active: #0b2f24;
+  --af-primary-light: #e8f0e2;
+  --af-primary-lighter: #f4f8f1;
+  --af-primary-text: #ffffff;
+
+  --af-secondary: #5b8c6e;
+  --af-secondary-hover: #4d7a5e;
+  --af-secondary-light: #eef3ec;
+
+  --af-accent: #e9c46a;
+  --af-accent-hover: #d9b45c;
+  --af-accent-light: #fdeecf;
+
+  --af-success: #2e7d4f;
+  --af-success-light: #e8f0e2;
+  --af-success-text: #14532d;
+
+  --af-warning: #c47f5c;
+  --af-warning-light: #fdeecf;
+  --af-warning-text: #9a6a14;
+
+  --af-error: #a33a2e;
+  --af-error-light: #fbeae7;
+  --af-error-text: #7a2d24;
+
+  --af-info: #2d5a4a;
+  --af-info-light: #eef3ec;
+  --af-info-text: #14532d;
+
+  /* ---------- Neutres enterprise ---------- */
+  --af-ink: #0f172a;
+  --af-ink-soft: #334155;
+  --af-muted: #64748b;
+  --af-muted-soft: #94a3b8;
+  --af-surface: #ffffff;
+  --af-surface-soft: #f8fafc;
+  --af-surface-lighter: #f1f5f9;
+  --af-border: #e2e8f0;
+  --af-border-soft: #f1f5f9;
+  --af-divider: #e2e8f0;
+  --af-bg: #f8fafc;
+  --af-bg-inverted: #0f172a;
+
+  /* ---------- Typographie ---------- */
+  --af-font-sans: 'Inter', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --af-font-display: 'Fraunces', Georgia, serif;
+  --af-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --af-text-xs: 0.75rem;     /* 12px */
+  --af-text-sm: 0.875rem;    /* 14px */
+  --af-text-base: 1rem;      /* 16px */
+  --af-text-lg: 1.125rem;    /* 18px */
+  --af-text-xl: 1.25rem;     /* 20px */
+  --af-text-2xl: 1.5rem;     /* 24px */
+  --af-text-3xl: 1.875rem;   /* 30px */
+  --af-text-4xl: 2.25rem;    /* 36px */
+  --af-text-5xl: 3rem;       /* 48px */
+
+  --af-line-height-tight: 1.2;
+  --af-line-height-normal: 1.5;
+  --af-line-height-relaxed: 1.75;
+
+  --af-font-weight-normal: 400;
+  --af-font-weight-medium: 500;
+  --af-font-weight-semibold: 600;
+  --af-font-weight-bold: 700;
+
+  /* ---------- Espacement (8px grid) ---------- */
+  --af-space-0: 0;
+  --af-space-1: 0.25rem;   /* 4px */
+  --af-space-2: 0.5rem;    /* 8px */
+  --af-space-3: 0.75rem;   /* 12px */
+  --af-space-4: 1rem;      /* 16px */
+  --af-space-5: 1.25rem;   /* 20px */
+  --af-space-6: 1.5rem;    /* 24px */
+  --af-space-8: 2rem;      /* 32px */
+  --af-space-10: 2.5rem;   /* 40px */
+  --af-space-12: 3rem;     /* 48px */
+  --af-space-16: 4rem;     /* 64px */
+  --af-space-20: 5rem;     /* 80px */
+
+  /* ---------- Rayons ---------- */
+  --af-radius-sm: 6px;
+  --af-radius: 8px;
+  --af-radius-md: 10px;
+  --af-radius-lg: 12px;
+  --af-radius-xl: 16px;
+  --af-radius-full: 9999px;
+
+  /* ---------- Ombres enterprise (couches subtiles) ---------- */
+  --af-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --af-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --af-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
+  --af-shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+  --af-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+  --af-shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.10);
+
+  /* ---------- Focus ---------- */
+  --af-focus-ring: 0 0 0 3px rgb(20 83 45 / 0.25);
+  --af-focus-ring-error: 0 0 0 3px rgb(163 58 46 / 0.25);
+
+  /* ---------- Transitions ---------- */
+  --af-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --af-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --af-transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---------- Z-index ---------- */
+  --af-z-dropdown: 100;
+  --af-z-sticky: 200;
+  --af-z-modal: 300;
+  --af-z-toast: 400;
+
+  /* ---------- Layout ---------- */
+  --af-max-width-sm: 640px;
+  --af-max-width-md: 768px;
+  --af-max-width-lg: 1024px;
+  --af-max-width-xl: 1280px;
+  --af-max-width-2xl: 1536px;
+
+  /* ---------- Dashboard ---------- */
+  --af-dashboard-header-height: 64px;
+  --af-dashboard-sidebar-width: 256px;
+  --af-dashboard-card-bg: var(--af-surface);
+  --af-dashboard-card-border: 1px solid var(--af-border);
+  --af-stat-primary: var(--af-primary);
+  --af-stat-secondary: var(--af-secondary);
+  --af-stat-warning: var(--af-warning);
+  --af-stat-info: var(--af-secondary);
+
+  /* ---------- Nav ---------- */
+  --af-nav-item-height: 48px;
+  --af-nav-item-radius: var(--af-radius-lg);
+  --af-nav-active-bg: var(--af-primary-light);
+  --af-nav-active-color: var(--af-primary);
+  --af-nav-hover-bg: var(--af-surface-soft);
+
+  /* ---------- Table ---------- */
+  --af-table-header-bg: var(--af-surface-soft);
+  --af-table-row-hover: rgb(20 83 45 / 0.03);
+  --af-table-border: var(--af-border-soft);
+
+  /* ---------- Gradients ---------- */
+  --af-gradient-forest: linear-gradient(135deg, #0f3d2e 0%, #14532d 55%, #2d5a4a 100%);
+  --af-gradient-surface: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  --af-gradient-overlay: linear-gradient(to bottom, rgba(15, 23, 42, 0.80) 0%, rgba(15, 23, 42, 0.55) 55%, rgba(15, 23, 42, 0.20) 100%);
+}
