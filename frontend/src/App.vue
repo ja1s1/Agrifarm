@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useAuth } from './auth/useAuth';
-import DashboardPage from './components/DashboardPage.vue';
-import RegisterPage from './components/RegisterPage.vue';
-import LoginPage from './components/LoginPage.vue';
+import DashboardPage from './view/dashbordView/DashboardPage.vue';
+import RegisterPage from './view/authView /RegisterPage.vue';
+import LoginPage from './view/authView /LoginPage.vue';
 
 const {
   mode, utilisateur, message, occupe, deconnecter,
