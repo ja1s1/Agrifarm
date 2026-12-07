@@ -2,7 +2,7 @@ import { Column, Entity,PrimaryGeneratedColumn } from "typeorm";
 
 @Entity('utilisateur')
 export class Utilisateur {
-    @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true})
+    @PrimaryGeneratedColumn({ type: 'bigint'})
     id!: string;
 
     @Column({ type: 'varchar', length: 150})

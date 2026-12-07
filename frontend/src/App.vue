@@ -1,69 +1,52 @@
 <script setup lang="ts">
 import { useAuth } from './auth/useAuth';
+import DashboardPage from './components/DashboardPage.vue';
+import RegisterPage from './components/RegisterPage.vue';
+import LoginPage from './components/LoginPage.vue';
 
 const {
-  mode, utilisateur, nom, email, telephone, motDePasse, confirmation,
-  message, occupe, changerMode, soumettre, deconnecter,
+  mode, utilisateur, message, occupe, deconnecter,
 } = useAuth();
 </script>
 
 <template>
-  <main>
-    <section v-if="utilisateur">
-      <h1>Bienvenue, {{ utilisateur.nom }}</h1>
-      <p>{{ utilisateur.email }}</p>
-      <button :disabled="occupe" @click="deconnecter">Se déconnecter</button>
-    </section>
+  <div class="app-root">
+    <!-- Dashboard quand connecté -->
+    <DashboardPage v-if="utilisateur" />
 
-    <section v-else>
-      <h1>{{ mode === 'register' ? 'Créer un compte AgriFarm' : 'Connexion AgriFarm' }}</h1>
-
-      <form @submit.prevent="soumettre">
-        <p v-if="mode === 'register'">
-          <label>Nom
-            <input v-model="nom" autocomplete="name" maxlength="150" required />
-          </label>
-        </p>
-
-        <p>
-          <label>Email
-            <input v-model="email" type="email" autocomplete="username"
-                   maxlength="190" required />
-          </label>
-        </p>
-
-        <p v-if="mode === 'register'">
-          <label>Téléphone (facultatif)
-            <input v-model="telephone" type="tel" autocomplete="tel" maxlength="30" />
-          </label>
-        </p>
-
-        <p>
-          <label>Mot de passe
-            <input v-model="motDePasse" type="password" required maxlength="128"
-                   :minlength="mode === 'register' ? 5 : 1"
-                   :autocomplete="mode === 'register' ? 'new-password' : 'current-password'" />
-          </label>
-          <small v-if="mode === 'register'">5 caractères minimum.</small>
-        </p>
-
-        <p v-if="mode === 'register'">
-          <label>Confirmer le mot de passe
-            <input v-model="confirmation" type="password"
-                   autocomplete="new-password" required />
-          </label>
-        </p>
-
-        <button type="submit" :disabled="occupe">
-          {{ mode === 'register' ? 'Créer mon compte' : 'Me connecter' }}
-        </button>
-      </form>
-
-      <button type="button" :disabled="occupe" @click="changerMode">
-        {{ mode === 'login' ? 'Créer un compte' : 'J’ai déjà un compte' }}
-      </button>
-    </section>
-
-    <p aria-live="polite">{{ message }}</p>
-  </main>
+    <!-- Pages d'authentification quand non connecté -->
+    <main v-else class="auth-app">
+      <RegisterPage v-if="mode === 'register'" />
+      <LoginPage v-else />
+    </main>
+  </div>
 </template>
+
+<style scoped>
+.app-root {
+  min-height: 100vh;
+  width: 100%;
+  background: var(--af-cream);
+}
+
+.auth-app {
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 12% 10%, rgb(218 188 126 / 0.26), transparent 25rem),
+    radial-gradient(circle at 88% 88%, rgb(132 165 177 / 0.22), transparent 27rem),
+    linear-gradient(135deg, #f5f1e8 0%, #edf1ee 48%, #e6ebed 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 56px);
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
